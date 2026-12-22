@@ -1,0 +1,20 @@
+# Hosted server. Give either DB_URL, or DB_HOST, DB_PORT and DB_NAME.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:stockwise}}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+server:
+  # The host terminates HTTPS and forwards to the app; trust its headers.
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+app:
+  # Required on first start. The app refuses to create the owner without it.
+  owner-password: ${APP_OWNER_PASSWORD:}
+  demo-data: ${APP_DEMO_DATA:false}
+  demo-password: ${APP_DEMO_PASSWORD:}

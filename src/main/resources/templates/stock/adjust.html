@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Adjust stock')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container pb-5 form-box">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 class="h3 mb-3">Remove stock</h1>
+    <p>
+        <strong th:text="${batch.productName}"></strong><br>
+        <span th:text="|${batch.quantity} in this batch|"></span>
+        <span class="badge ms-2" th:classappend="${batch.status.badgeClass}" th:text="${batch.status.label}"></span>
+    </p>
+
+    <form th:action="@{/stock/batches/{id}/adjust(id=${batch.id})}" method="post">
+        <label class="form-label" for="quantity">Quantity to remove</label>
+        <input class="form-control mb-3" id="quantity" name="quantity" type="number" min="1"
+               th:max="${batch.quantity}"
+               th:value="${batch.status.name() == 'EXPIRED'} ? ${batch.quantity} : 1" required>
+
+        <label class="form-label" for="type">Reason</label>
+        <select class="form-select mb-3" id="type" name="type">
+            <option th:each="type : ${types}" th:value="${type}" th:text="${type.label}"
+                    th:selected="${batch.status.name() == 'EXPIRED' and type.name() == 'ADJUST_EXPIRED'}"></option>
+        </select>
+
+        <label class="form-label" for="note">Note</label>
+        <input class="form-control mb-3" id="note" name="note" maxlength="200" required
+               placeholder="What happened?">
+
+        <button class="btn btn-danger">Remove</button>
+        <a class="btn btn-link" th:href="@{/stock}">Cancel</a>
+    </form>
+</main>
+</body>
+</html>

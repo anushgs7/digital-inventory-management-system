@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Products')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Products</h1>
+        <a class="btn btn-primary" th:href="@{/products/new}">Add product</a>
+    </div>
+
+    <form class="input-group mb-3" th:action="@{/products}" method="get">
+        <input class="form-control" name="q" th:value="${q}" placeholder="Search name, barcode or category"
+               aria-label="Search">
+        <button class="btn btn-outline-secondary">Search</button>
+    </form>
+
+    <p class="text-muted" th:if="${#lists.isEmpty(products)}">No products found.</p>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(products)}">
+        <table class="table align-middle">
+            <thead><tr><th>Name</th><th>Barcode</th><th>Category</th><th>Cost</th><th>Price</th><th>In stock</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${products}" th:classappend="${p.active} ? '' : 'table-secondary'">
+                <td><span th:text="${p.name}"></span>
+                    <span class="badge text-bg-secondary" th:unless="${p.active}">Inactive</span></td>
+                <td th:text="${p.barcode}"></td>
+                <td th:text="${p.category}"></td>
+                <td th:text="${@fmt.money(p.costPrice)}"></td>
+                <td th:text="${@fmt.money(p.sellingPrice)}"></td>
+                <td th:with="quantity=${quantities.getOrDefault(p.id, 0L)}">
+                    <span th:text="${quantity}"></span>
+                    <span class="badge text-bg-warning" th:if="${p.active and quantity <= p.reorderLevel}">Low</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/products/{id}/edit(id=${p.id})}">Edit</a>
+                    <form class="d-inline" method="post" th:action="@{/products/{id}/active(id=${p.id})}">
+                        <input type="hidden" name="active" th:value="${!p.active}">
+                        <button class="btn btn-sm btn-outline-secondary"
+                                th:text="${p.active} ? 'Deactivate' : 'Activate'"></button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

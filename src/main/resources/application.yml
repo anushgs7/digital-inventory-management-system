@@ -1,0 +1,28 @@
+# Settings shared by every environment. Profile files add the rest:
+#   dev  - your laptop (the default)
+#   prod - a hosted server; all secrets come from environment variables
+spring:
+  application:
+    name: stockwise
+  profiles:
+    default: dev
+  jpa:
+    hibernate:
+      # Hibernate creates and extends the tables from the entity classes.
+      ddl-auto: update
+    # Pages must load what they need in a service, not while rendering.
+    open-in-view: false
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        http-only: true
+        same-site: lax
+
+app:
+  shop-name: ${APP_SHOP_NAME:StockWise}
+  currency: ${APP_CURRENCY:₹}
+  timezone: ${APP_TIMEZONE:Asia/Kolkata}

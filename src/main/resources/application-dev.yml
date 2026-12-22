@@ -1,0 +1,14 @@
+# Local development. Start the database with:  docker compose up -d db
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/stockwise}
+    username: ${DB_USER:stockwise}
+    password: ${DB_PASSWORD:stockwise}
+  thymeleaf:
+    cache: false
+
+# Convenience passwords for local use only. The prod profile has no defaults.
+app:
+  owner-password: ${APP_OWNER_PASSWORD:owner1234}
+  demo-data: ${APP_DEMO_DATA:true}
+  demo-password: ${APP_DEMO_PASSWORD:demo1234}

@@ -1,0 +1,34 @@
+# Local use.
+#   docker compose up -d db          database only, run the app with mvn (development)
+#   docker compose --profile app up  database and app together
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: stockwise
+      POSTGRES_USER: stockwise
+      POSTGRES_PASSWORD: stockwise     # local only; the port is not opened to the network
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stockwise"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    profiles: [app]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://db:5432/stockwise
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  db-data:

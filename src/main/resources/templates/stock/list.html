@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stock')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Stock by batch</h1>
+        <a class="btn btn-primary" th:href="@{/stock/receive}">Receive stock</a>
+    </div>
+
+    <p class="text-muted" th:if="${#lists.isEmpty(batches)}">There is no stock yet.</p>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(batches)}">
+        <table class="table align-middle">
+            <thead><tr><th>Product</th><th>Barcode</th><th>Qty</th><th>Expiry</th><th>Status</th><th>Cost each</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="batch : ${batches}">
+                <td th:text="${batch.productName}"></td>
+                <td th:text="${batch.barcode}"></td>
+                <td th:text="${batch.quantity}"></td>
+                <td th:text="${batch.expiryDate == null} ? '-' : ${#temporals.format(batch.expiryDate, 'dd MMM yyyy')}"></td>
+                <td><span class="badge" th:classappend="${batch.status.badgeClass}" th:text="${batch.status.label}"></span></td>
+                <td th:text="${@fmt.money(batch.costPrice)}"></td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary"
+                       th:href="@{/stock/batches/{id}/adjust(id=${batch.id})}">Adjust</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

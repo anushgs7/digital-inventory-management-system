@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!--/* "money" is only in the model for the owner, so other roles never receive it. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 class="h3 mb-3">Dashboard</h1>
+
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Products</div>
+            <div class="stat" th:text="${stock.productCount}">0</div>
+        </div></div></div>
+        <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Sellable units</div>
+            <div class="stat" th:text="${stock.units}">0</div>
+        </div></div></div>
+        <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Low stock products</div>
+            <div class="stat" th:text="${#lists.size(stock.lowStock)}">0</div>
+        </div></div></div>
+        <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Batches expiring in 7 / 30 days</div>
+            <div class="stat" th:text="|${stock.expiringThisWeek} / ${#lists.size(stock.expiringSoon)}|">0 / 0</div>
+        </div></div></div>
+    </div>
+
+    <div class="row g-3 mb-4" th:if="${money}">
+        <div class="col-6 col-md-3"><div class="card h-100 border-primary"><div class="card-body">
+            <div class="text-muted small">Stock value (cost)</div>
+            <div class="stat" th:text="${@fmt.money(money.stockCost)}">0</div>
+        </div></div></div>
+        <div class="col-6 col-md-3"><div class="card h-100 border-primary"><div class="card-body">
+            <div class="text-muted small">Stock value (selling price)</div>
+            <div class="stat" th:text="${@fmt.money(money.stockRetail)}">0</div>
+        </div></div></div>
+        <div class="col-6 col-md-3"><div class="card h-100 border-danger"><div class="card-body">
+            <div class="text-muted small">Expired stock (cost)</div>
+            <div class="stat" th:text="${@fmt.money(money.expiredCost)}">0</div>
+        </div></div></div>
+        <div class="col-6 col-md-3"><div class="card h-100 border-success"><div class="card-body">
+            <div class="text-muted small" th:text="|Sales today (${money.billsToday} bills)|">Sales today</div>
+            <div class="stat" th:text="${@fmt.money(money.salesToday)}">0</div>
+        </div></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <h2 class="h5">Expired, to be written off
+                <span class="badge text-bg-danger" th:text="|${stock.expiredUnits} units|">0</span></h2>
+            <p class="text-muted" th:if="${#lists.isEmpty(stock.expired)}">Nothing has expired.</p>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(stock.expired)}">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Product</th><th>Qty</th><th>Expired on</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="batch : ${stock.expired}">
+                        <td th:text="${batch.productName}"></td>
+                        <td th:text="${batch.quantity}"></td>
+                        <td th:text="${#temporals.format(batch.expiryDate, 'dd MMM yyyy')}"></td>
+                        <td><a class="btn btn-sm btn-outline-danger"
+                               th:href="@{/stock/batches/{id}/adjust(id=${batch.id})}">Write off</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <h2 class="h5">Expiring within 30 days</h2>
+            <p class="text-muted" th:if="${#lists.isEmpty(stock.expiringSoon)}">Nothing is close to expiry.</p>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(stock.expiringSoon)}">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Product</th><th>Qty</th><th>Expiry</th><th>Days left</th></tr></thead>
+                    <tbody>
+                    <tr th:each="batch : ${stock.expiringSoon}">
+                        <td th:text="${batch.productName}"></td>
+                        <td th:text="${batch.quantity}"></td>
+                        <td th:text="${#temporals.format(batch.expiryDate, 'dd MMM yyyy')}"></td>
+                        <td><span class="badge" th:classappend="${batch.status.badgeClass}"
+                                  th:text="${batch.daysLeft}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <h2 class="h5">Low stock</h2>
+            <p class="text-muted" th:if="${#lists.isEmpty(stock.lowStock)}">All products are above their reorder level.</p>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(stock.lowStock)}">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Product</th><th>In stock</th><th>Reorder level</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="item : ${stock.lowStock}">
+                        <td th:text="${item.name}"></td>
+                        <td th:text="${item.quantity}"></td>
+                        <td th:text="${item.reorderLevel}"></td>
+                        <td><a class="btn btn-sm btn-outline-primary"
+                               th:href="@{/stock/receive(barcode=${item.barcode})}">Receive</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

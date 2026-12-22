@@ -1,0 +1,7 @@
+target/
+.env
+# Self-signed certificate made by scripts/run-on-phone.sh
+*.p12
+.idea/
+*.iml
+.vscode/

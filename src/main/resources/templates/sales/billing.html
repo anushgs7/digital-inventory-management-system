@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--/* The cart is managed by static/js/billing.js. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Billing')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container pb-5" id="billing" th:data-currency="${currency}"
+      th:data-lookup-url="@{/api/products/lookup}" th:data-checkout-url="@{/api/sales}"
+      th:data-receipt-url="@{/sales/}">
+    <h1 class="h3 mb-3">New bill</h1>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <form id="add-form">
+                <label class="form-label" for="barcode">Barcode</label>
+                <div class="input-group">
+                    <input class="form-control" id="barcode" placeholder="Scan or type" autocomplete="off" autofocus>
+                    <button class="btn btn-outline-primary">Add</button>
+                </div>
+            </form>
+            <button class="btn btn-primary w-100 mt-2" type="button" id="scan-button">Scan with camera</button>
+            <div id="scanner" class="scanner"></div>
+            <div id="message" class="alert mt-2 d-none" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Item</th><th>Price</th><th class="qty-column">Qty</th><th class="text-end">Amount</th><th></th></tr></thead>
+                    <tbody id="cart"></tbody>
+                </table>
+            </div>
+            <p class="text-muted" id="empty">Scan an item to start.</p>
+            <div class="d-flex justify-content-between align-items-center">
+                <button class="btn btn-outline-secondary" type="button" id="clear">Clear</button>
+                <div class="h4 mb-0">Total: <span id="total"></span></div>
+            </div>
+            <button class="btn btn-success btn-lg w-100 mt-3" type="button" id="checkout" disabled>Complete sale</button>
+        </div>
+    </div>
+</main>
+<script th:src="@{/webjars/html5-qrcode/2.3.8/html5-qrcode.min.js}"></script>
+<script th:src="@{/js/scanner.js}"></script>
+<script th:src="@{/js/billing.js}"></script>
+</body>
+</html>

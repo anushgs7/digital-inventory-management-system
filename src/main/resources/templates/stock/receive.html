@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--/* Step 1: scan. Step 2 (when "product" is in the model): quantity and expiry. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Receive stock')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container pb-5 form-box">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 class="h3 mb-3">Receive stock</h1>
+
+    <form id="lookup-form" th:action="@{/stock/receive}" method="get">
+        <label class="form-label" for="barcode">Barcode</label>
+        <div class="input-group">
+            <input class="form-control" id="barcode" name="barcode" placeholder="Scan or type" required
+                   autocomplete="off" th:autofocus="${product == null}">
+            <button class="btn btn-outline-primary">Find</button>
+        </div>
+    </form>
+    <button class="btn btn-primary w-100 mt-2" type="button" id="scan-button">Scan with camera</button>
+    <div id="scanner" class="scanner"></div>
+
+    <div class="card mt-4" th:if="${product}">
+        <div class="card-body">
+            <h2 class="h5 mb-0" th:text="${product.name}"></h2>
+            <p class="text-muted" th:text="${product.barcode}"></p>
+
+            <form th:action="@{/stock/receive}" th:object="${receiveForm}" method="post" novalidate>
+                <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                    <div th:each="problem : ${#fields.globalErrors()}" th:text="${problem}"></div>
+                </div>
+                <input type="hidden" th:field="*{productId}">
+
+                <label class="form-label" for="quantity">Quantity</label>
+                <input class="form-control" type="number" min="1" inputmode="numeric" th:field="*{quantity}"
+                       th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{quantity}"></div>
+
+                <label class="form-label mt-3" for="expiryDate">Expiry date</label>
+                <input class="form-control" type="date" th:field="*{expiryDate}" th:errorclass="is-invalid">
+                <div class="form-check mt-1">
+                    <input class="form-check-input" type="checkbox" th:field="*{noExpiry}">
+                    <label class="form-check-label" th:for="${#ids.prev('noExpiry')}">This item does not expire</label>
+                </div>
+                <div class="text-danger small" th:errors="*{expiryGiven}"></div>
+
+                <label class="form-label mt-3" for="costPrice">Cost price of one unit</label>
+                <input class="form-control" type="number" step="0.01" min="0" th:field="*{costPrice}"
+                       th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{costPrice}"></div>
+
+                <button class="btn btn-success w-100 mt-4">Add to stock</button>
+            </form>
+        </div>
+    </div>
+</main>
+<script th:src="@{/webjars/html5-qrcode/2.3.8/html5-qrcode.min.js}"></script>
+<script th:src="@{/js/scanner.js}"></script>
+<script>
+    // A scan looks the product up straight away.
+    StockWiseScanner.attach({
+        button: 'scan-button',
+        view: 'scanner',
+        onCode: (code, scanner) => {
+            document.getElementById('barcode').value = code;
+            scanner.stop().then(() => document.getElementById('lookup-form').submit());
+        }
+    });
+</script>
+</body>
+</html>

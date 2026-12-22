@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--/* Parts shared by every page: <head>, the navigation bar and message boxes. */-->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--/* Scripts send these with every POST request. */-->
+    <meta name="_csrf" th:if="${_csrf}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf}" th:content="${_csrf.headerName}">
+    <title th:text="${title + ' - ' + shopName}">StockWise</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+</head>
+
+<body>
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-dark mb-3 d-print-none">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}" th:text="${shopName}">StockWise</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                aria-controls="menu" aria-expanded="false" aria-label="Show menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item" sec:authorize="hasAnyRole('OWNER','INVENTORY_MANAGER')">
+                    <a class="nav-link" th:href="@{/}">Dashboard</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('OWNER','CASHIER')">
+                    <a class="nav-link" th:href="@{/billing}">Billing</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('OWNER','CASHIER')">
+                    <a class="nav-link" th:href="@{/sales}">Bills</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('OWNER','INVENTORY_MANAGER')">
+                    <a class="nav-link" th:href="@{/stock/receive}">Receive stock</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('OWNER','INVENTORY_MANAGER')">
+                    <a class="nav-link" th:href="@{/stock}">Stock</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('OWNER','INVENTORY_MANAGER')">
+                    <a class="nav-link" th:href="@{/products}">Products</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('OWNER')">
+                    <a class="nav-link" th:href="@{/users}">Users</a>
+                </li>
+            </ul>
+            <form th:action="@{/logout}" method="post" class="d-flex align-items-center gap-2">
+                <span class="navbar-text" sec:authentication="name">user</span>
+                <button class="btn btn-outline-light btn-sm">Log out</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!--/* One-time messages set by a controller after a redirect. */-->
+<div th:fragment="messages" class="d-print-none">
+    <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+</div>
+</body>
+</html>

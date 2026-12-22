@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 class="h3 mb-3">Users</h1>
+
+    <form class="row g-2 mb-4" th:action="@{/users}" th:object="${userForm}" method="post" novalidate>
+        <div class="col-md-3">
+            <input class="form-control" th:field="*{username}" placeholder="Username" autocapitalize="none"
+                   autocomplete="off" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{username}"></div>
+        </div>
+        <div class="col-md-3">
+            <input class="form-control" type="password" th:field="*{password}" placeholder="Password"
+                   autocomplete="new-password" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{password}"></div>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" th:field="*{role}" aria-label="Role">
+                <option th:each="role : ${roles}" th:value="${role}" th:text="${role.label}"></option>
+            </select>
+        </div>
+        <div class="col-md-3"><button class="btn btn-primary w-100">Add user</button></div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Username</th><th>Role</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="user : ${users}">
+                <td th:text="${user.username}"></td>
+                <td th:text="${user.role.label}"></td>
+                <td><span class="badge" th:classappend="${user.enabled} ? 'text-bg-success' : 'text-bg-secondary'"
+                          th:text="${user.enabled} ? 'Active' : 'Disabled'"></span></td>
+                <td class="text-end">
+                    <form th:if="${user.username != #authentication.name}" method="post"
+                          th:action="@{/users/{id}/enabled(id=${user.id})}">
+                        <input type="hidden" name="enabled" th:value="${!user.enabled}">
+                        <button class="btn btn-sm btn-outline-secondary"
+                                th:text="${user.enabled} ? 'Disable' : 'Enable'"></button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

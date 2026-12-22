@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bills')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container pb-5">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 class="h3 mb-3">Recent bills</h1>
+    <p class="text-muted" th:if="${#lists.isEmpty(sales)}">No bills yet.</p>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(sales)}">
+        <table class="table align-middle">
+            <thead><tr><th>Bill</th><th>Date</th><th>Cashier</th><th class="text-end">Total</th></tr></thead>
+            <tbody>
+            <tr th:each="sale : ${sales}">
+                <td><a th:href="@{/sales/{id}(id=${sale.id})}" th:text="${sale.billNo}"></a></td>
+                <td th:text="${#temporals.format(sale.createdAt, 'dd MMM yyyy, HH:mm')}"></td>
+                <td th:text="${sale.cashier}"></td>
+                <td class="text-end" th:text="${@fmt.money(sale.total)}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

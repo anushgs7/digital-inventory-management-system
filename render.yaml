@@ -1,0 +1,32 @@
+# Render "Blueprint": creates the web service and its database from this file.
+# Check the current limits of the free plans before relying on them.
+services:
+  - type: web
+    name: stockwise
+    runtime: docker
+    plan: free
+    healthCheckPath: /login
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: stockwise-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: stockwise-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: stockwise-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: stockwise-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: stockwise-db, property: password }
+      # Render asks for these two when you create the Blueprint (8 characters or more).
+      - key: APP_OWNER_PASSWORD
+        sync: false
+      - key: APP_DEMO_PASSWORD
+        sync: false
+      - key: APP_DEMO_DATA
+        value: "true"
+
+databases:
+  - name: stockwise-db
+    plan: free
+    databaseName: stockwise
+    user: stockwise

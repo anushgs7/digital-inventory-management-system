@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--/* Used to add a product and, when "product" is in the model, to edit one. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${product == null ? 'Add product' : 'Edit product'})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container pb-5 form-box">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <h1 class="h3 mb-3" th:text="${product == null ? 'Add product' : 'Edit product'}"></h1>
+
+    <div class="alert alert-info" th:if="${next == 'receive'}">
+        This barcode is new. Add the product first, then you can receive its stock.
+    </div>
+
+    <form th:action="${product == null} ? @{/products} : @{/products/{id}(id=${product.id})}"
+          th:object="${productForm}" method="post" novalidate>
+        <input type="hidden" name="next" th:if="${next}" th:value="${next}">
+
+        <label class="form-label" for="barcode">Barcode</label>
+        <div class="input-group mb-1">
+            <input class="form-control" th:field="*{barcode}" th:errorclass="is-invalid">
+            <button class="btn btn-outline-secondary" type="button" id="scan-button">Scan</button>
+        </div>
+        <div class="text-danger small" th:errors="*{barcode}"></div>
+        <div id="scanner" class="scanner"></div>
+
+        <label class="form-label mt-3" for="name">Name</label>
+        <input class="form-control" th:field="*{name}" maxlength="100" th:errorclass="is-invalid">
+        <div class="invalid-feedback" th:errors="*{name}"></div>
+
+        <label class="form-label mt-3" for="category">Category</label>
+        <input class="form-control" th:field="*{category}" maxlength="50" placeholder="Optional, e.g. Dairy">
+
+        <div class="row">
+            <div class="col-6">
+                <label class="form-label mt-3" for="costPrice">Cost price</label>
+                <input class="form-control" type="number" step="0.01" min="0" th:field="*{costPrice}"
+                       th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{costPrice}"></div>
+            </div>
+            <div class="col-6">
+                <label class="form-label mt-3" for="sellingPrice">Selling price</label>
+                <input class="form-control" type="number" step="0.01" min="0" th:field="*{sellingPrice}"
+                       th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{sellingPrice}"></div>
+            </div>
+        </div>
+
+        <label class="form-label mt-3" for="reorderLevel">Warn when stock is at or below</label>
+        <input class="form-control" type="number" min="0" th:field="*{reorderLevel}" th:errorclass="is-invalid">
+        <div class="invalid-feedback" th:errors="*{reorderLevel}"></div>
+
+        <button class="btn btn-primary mt-4">Save</button>
+        <a class="btn btn-link mt-4" th:href="@{/products}">Cancel</a>
+    </form>
+</main>
+<script th:src="@{/webjars/html5-qrcode/2.3.8/html5-qrcode.min.js}"></script>
+<script th:src="@{/js/scanner.js}"></script>
+<script>
+    // A scan here only fills in the barcode box.
+    StockWiseScanner.attach({
+        button: 'scan-button',
+        view: 'scanner',
+        onCode: (code, scanner) => {
+            document.getElementById('barcode').value = code;
+            scanner.stop();
+        }
+    });
+</script>
+</body>
+</html>

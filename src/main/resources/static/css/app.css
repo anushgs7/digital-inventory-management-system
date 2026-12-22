@@ -1,0 +1,13 @@
+/* Small additions on top of Bootstrap. */
+
+.login-box { max-width: 24rem; }
+.form-box  { max-width: 34rem; }
+
+/* Big numbers on the dashboard cards. */
+.stat { font-size: 1.6rem; font-weight: 600; }
+
+/* The camera preview. */
+.scanner       { max-width: 30rem; margin: .5rem auto 0; }
+.scanner video { border-radius: .375rem; }
+
+.qty-column { width: 6.5rem; }
